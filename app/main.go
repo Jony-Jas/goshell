@@ -88,7 +88,7 @@ func tryCustomExecutable(cmd string, args string) bool {
 			log.Fatal(err)
 		}
 
-		fmt.Println(string(out))
+		fmt.Print(string(out))
 		return true
 	}
 
