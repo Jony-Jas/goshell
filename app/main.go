@@ -49,7 +49,7 @@ func read() {
 			for _, arg := range(args) {
 
 				if _,argExists := AvailableCommands[arg]; argExists {
-					fmt.Println(arg, " is a shell builtin")
+					fmt.Println(arg, "is a shell builtin")
 				} else {
 					fmt.Println("invalid_command: not found")
 				}
