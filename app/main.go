@@ -64,6 +64,8 @@ func read() {
 			}
 
 		}
+	} else if tryCustomExecutable(cleanCmd, cmdAgrs) {
+
 	} else {
 		fmt.Print(cleanCmd, ": command not found")
 	}
@@ -75,4 +77,20 @@ func checkIfCommandExistsInPath(cmd string) (string, bool) {
 		return  "", false
 	}
 	return path, true
+}
+
+func tryCustomExecutable(cmd string, args string) bool {
+	if path, isFound := checkIfCommandExistsInPath(strings.TrimSpace(cmd)); isFound {
+		cmd := exec.Command(path, strings.Fields(args)...)
+
+		out, err := cmd.Output()
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		fmt.Println(string(out))
+		return true
+	}
+
+	return false
 }
