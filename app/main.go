@@ -83,12 +83,11 @@ func tryCustomExecutable(cmd string, args string) bool {
 	if _, isFound := checkIfCommandExistsInPath(strings.TrimSpace(cmd)); isFound {
 		cmd := exec.Command(cmd, strings.Fields(args)...)
 
-		out, err := cmd.Output()
+		err := cmd.Run()
 		if err != nil {
 			log.Fatal(err)
 		}
 
-		fmt.Print(string(out))
 		return true
 	}
 
