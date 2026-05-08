@@ -21,8 +21,6 @@ func main() {
 
 	for {
 		read()
-
-		fmt.Println()
 	}
 
 }
@@ -32,7 +30,8 @@ func read() {
 	cmd, err := bufio.NewReader(os.Stdin).ReadString('\n')
 
 	if err != nil {
-		log.Fatal("Error reading input:", err)
+		fmt.Println("Error reading input:", err)
+		return
 	}
 
 	cleanCmd, cmdAgrs, _ := strings.Cut(strings.TrimSpace(cmd), " ")
@@ -44,22 +43,18 @@ func read() {
 	if _, exists := AvailableCommands[cleanCmd]; exists {
 		switch cleanCmd {
 		case "echo":
-			fmt.Print(cmdAgrs)
+			fmt.Println(cmdAgrs)
 		case "type":
 			args := strings.Fields(cmdAgrs);
 
-			for i, arg := range(args) {
+			for _, arg := range(args) {
 
 				if _,argExists := AvailableCommands[strings.TrimSpace(arg)]; argExists {
-					fmt.Print(arg, " is a shell builtin")
+					fmt.Println(arg, " is a shell builtin")
 				} else if path, isFound := checkIfCommandExistsInPath(strings.TrimSpace(arg)); isFound {
-					fmt.Print(arg, " is ", path)
+					fmt.Println(arg, " is ", path)
 				} else {
-					fmt.Print(strings.TrimSpace(arg), ": not found")
-				}
-
-				if i != len(args)-1 {
-					fmt.Println()
+					fmt.Println(strings.TrimSpace(arg), ": not found")
 				}
 			}
 
@@ -67,7 +62,7 @@ func read() {
 	} else if tryCustomExecutable(cleanCmd, cmdAgrs) {
 
 	} else {
-		fmt.Print(cleanCmd, ": command not found")
+		fmt.Println(cleanCmd, ": command not found")
 	}
 }
 
@@ -83,10 +78,13 @@ func tryCustomExecutable(cmd string, args string) bool {
 	if _, isFound := checkIfCommandExistsInPath(strings.TrimSpace(cmd)); isFound {
 		cmd := exec.Command(cmd, strings.Fields(args)...)
 
-		err := cmd.Run()
+		out, err := cmd.CombinedOutput()
+
 		if err != nil {
 			log.Fatal(err)
 		}
+
+		fmt.Print(string(out))
 
 		return true
 	}
