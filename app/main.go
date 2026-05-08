@@ -34,8 +34,12 @@ func read() {
 
 	cleanCmd := strings.TrimSpace(cmd)
 
+	if cleanCmd == "exit" {
+		os.Exit(0)
+	}
+
 	if _, exists := AvailableCommands[cleanCmd]; exists {
-		// todo
+		
 	} else {
 		fmt.Print(cleanCmd, ": command not found")
 	}
