@@ -3,91 +3,98 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"log"
 	"os"
 	"os/exec"
 	"strings"
 )
 
-var AvailableCommands = make(map[string]struct{})
-
-func init() {
-	AvailableCommands["echo"] = struct{}{}
-	AvailableCommands["type"] = struct{}{}
-	AvailableCommands["exit"] = struct{}{}
+var builtins = map[string]struct{}{
+	"echo": {},
+	"type": {},
+	"exit": {},
+	"pwd": {},
 }
 
 func main() {
+	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
-		read()
-	}
+		fmt.Print("$ ")
 
+		if !scanner.Scan() {
+			break
+		}
+
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+
+		command, args, _ := strings.Cut(line, " ")
+
+		switch command {
+		case "exit":
+			os.Exit(0)
+
+		case "echo":
+			fmt.Println(args)
+
+		case "type":
+			handleType(args)
+
+		case "pwd":
+			handlePwd()
+
+		default:
+			runExternalCommand(command, args)
+		}
+	}
 }
 
-func read() {
-	fmt.Print("$ ")
-	cmd, err := bufio.NewReader(os.Stdin).ReadString('\n')
-
-	if err != nil {
-		fmt.Println("Error reading input:", err)
+func handleType(args string) {
+	fields := strings.Fields(args)
+	if len(fields) == 0 {
 		return
 	}
 
-	cleanCmd, cmdAgrs, _ := strings.Cut(strings.TrimSpace(cmd), " ")
-
-	if cleanCmd == "exit" {
-		os.Exit(0)
-	}
-
-	if _, exists := AvailableCommands[cleanCmd]; exists {
-		switch cleanCmd {
-		case "echo":
-			fmt.Println(cmdAgrs)
-		case "type":
-			args := strings.Fields(cmdAgrs);
-
-			for _, arg := range(args) {
-
-				if _,argExists := AvailableCommands[strings.TrimSpace(arg)]; argExists {
-					fmt.Printf("%s is a shell builtin\n", arg)
-				} else if path, isFound := checkIfCommandExistsInPath(strings.TrimSpace(arg)); isFound {
-					fmt.Printf("%s is %s\n", arg, path)
-				} else {
-					fmt.Printf("%s: not found\n", strings.TrimSpace(arg))
-				}
-			}
-
+	for _, name := range fields {
+		if _, ok := builtins[name]; ok {
+			fmt.Printf("%s is a shell builtin\n", name)
+			continue
 		}
-	} else if tryCustomExecutable(cleanCmd, cmdAgrs) {
 
-	} else {
-		fmt.Printf("%s: command not found\n", cleanCmd)
+		if path, err := exec.LookPath(name); err == nil {
+			fmt.Printf("%s is %s\n", name, path)
+			continue
+		}
+
+		fmt.Printf("%s: not found\n", name)
 	}
 }
 
-func checkIfCommandExistsInPath(cmd string) (string, bool) {
-	path, err := exec.LookPath(cmd)
+func handlePwd() {
+	dir, err := os.Getwd()
 	if err != nil {
-		return  "", false
+		fmt.Println("pwd:", err)
+		return
 	}
-	return path, true
+	fmt.Println(dir)
 }
 
-func tryCustomExecutable(cmd string, args string) bool {
-	if _, isFound := checkIfCommandExistsInPath(strings.TrimSpace(cmd)); isFound {
-		cmd := exec.Command(cmd, strings.Fields(args)...)
-
-		out, err := cmd.CombinedOutput()
-
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		fmt.Print(string(out))
-
-		return true
+func runExternalCommand(command, args string) {
+	_, err := exec.LookPath(command)
+	if err != nil {
+		fmt.Printf("%s: command not found\n", command)
+		return
 	}
 
-	return false
+	cmd := exec.Command(command, strings.Fields(args)...)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		fmt.Print(string(out))
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Print(string(out))
 }
