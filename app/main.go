@@ -80,7 +80,7 @@ func checkIfCommandExistsInPath(cmd string) (string, bool) {
 }
 
 func tryCustomExecutable(cmd string, args string) bool {
-	if path, isFound := checkIfCommandExistsInPath(strings.TrimSpace(cmd)); isFound {
+	if _, isFound := checkIfCommandExistsInPath(strings.TrimSpace(cmd)); isFound {
 		cmd := exec.Command(cmd, strings.Fields(args)...)
 
 		out, err := cmd.Output()
