@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -51,6 +52,8 @@ func read() {
 
 				if _,argExists := AvailableCommands[strings.TrimSpace(arg)]; argExists {
 					fmt.Print(arg, " is a shell builtin")
+				} else if path, isFound := checkIfCommandExistsInPath(strings.TrimSpace(arg)); isFound {
+					fmt.Print(arg, " is ", path)
 				} else {
 					fmt.Print(strings.TrimSpace(arg), ": not found")
 				}
@@ -61,9 +64,15 @@ func read() {
 			}
 
 		}
-
-		
 	} else {
 		fmt.Print(cleanCmd, ": command not found")
 	}
+}
+
+func checkIfCommandExistsInPath(cmd string) (string, bool) {
+	path, err := exec.LookPath(cmd)
+	if err != nil {
+		return  "", false
+	}
+	return path, true
 }
