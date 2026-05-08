@@ -11,7 +11,7 @@ import (
 var AvailableCommands = make(map[string]struct{})
 
 func init() {
-
+	AvailableCommands["echo"] = struct{}{}
 }
 
 func main() {
@@ -32,13 +32,18 @@ func read() {
 		log.Fatal("Error reading input:", err)
 	}
 
-	cleanCmd := strings.TrimSpace(cmd)
+	cleanCmd, cmdAgrs, _ := strings.Cut(strings.TrimSpace(cmd), " ")
 
 	if cleanCmd == "exit" {
 		os.Exit(0)
 	}
 
 	if _, exists := AvailableCommands[cleanCmd]; exists {
+
+		if cleanCmd == "echo" {
+			fmt.Print(cmdAgrs)
+		}
+
 		
 	} else {
 		fmt.Print(cleanCmd, ": command not found")
