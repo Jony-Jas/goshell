@@ -50,11 +50,11 @@ func read() {
 			for _, arg := range(args) {
 
 				if _,argExists := AvailableCommands[strings.TrimSpace(arg)]; argExists {
-					fmt.Println(arg, " is a shell builtin")
+					fmt.Printf("%s is a shell builtin\n", arg)
 				} else if path, isFound := checkIfCommandExistsInPath(strings.TrimSpace(arg)); isFound {
-					fmt.Println(arg, " is ", path)
+					fmt.Printf("%s is %s\n", arg, path)
 				} else {
-					fmt.Println(strings.TrimSpace(arg), ": not found")
+					fmt.Printf("%s: not found\n", strings.TrimSpace(arg))
 				}
 			}
 
