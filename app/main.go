@@ -12,6 +12,7 @@ var AvailableCommands = make(map[string]struct{})
 
 func init() {
 	AvailableCommands["echo"] = struct{}{}
+	AvailableCommands["type"] = struct{}{}
 }
 
 func main() {
@@ -39,9 +40,22 @@ func read() {
 	}
 
 	if _, exists := AvailableCommands[cleanCmd]; exists {
-
-		if cleanCmd == "echo" {
+		switch cleanCmd {
+		case "echo":
 			fmt.Print(cmdAgrs)
+		case "type":
+			args := strings.Fields(cmdAgrs);
+
+			for _, arg := range(args) {
+
+				if _,argExists := AvailableCommands[arg]; argExists {
+					fmt.Println(arg, " is a shell builtin")
+				} else {
+					fmt.Println("invalid_command: not found")
+				}
+
+			}
+
 		}
 
 		
