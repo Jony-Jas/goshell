@@ -62,7 +62,7 @@ func read() {
 	} else if tryCustomExecutable(cleanCmd, cmdAgrs) {
 
 	} else {
-		fmt.Println(cleanCmd, ": command not found")
+		fmt.Printf("%s: command not found\n", cleanCmd)
 	}
 }
 
