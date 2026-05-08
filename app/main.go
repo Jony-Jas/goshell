@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"log"
 	"os"
 	"strings"
 )
@@ -15,10 +16,10 @@ func init() {
 
 func main() {
 	fmt.Print("$ ")
-	cmd, error := bufio.NewReader(os.Stdin).ReadString('\n')
+	cmd, err := bufio.NewReader(os.Stdin).ReadString('\n')
 
-	if error != nil {
-		panic(error)
+	if err != nil {
+		log.Fatal(os.Stderr, "Error reading input:", err)
 	}
 
 	cleanCmd := strings.TrimSpace(cmd)
