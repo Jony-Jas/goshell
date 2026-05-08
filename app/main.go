@@ -11,15 +11,25 @@ import (
 var AvailableCommands = make(map[string]struct{})
 
 func init() {
-	
+
 }
 
 func main() {
+
+	for {
+		read()
+
+		fmt.Println()
+	}
+
+}
+
+func read() {
 	fmt.Print("$ ")
 	cmd, err := bufio.NewReader(os.Stdin).ReadString('\n')
 
 	if err != nil {
-		log.Fatal(os.Stderr, "Error reading input:", err)
+		log.Fatal("Error reading input:", err)
 	}
 
 	cleanCmd := strings.TrimSpace(cmd)
@@ -27,7 +37,6 @@ func main() {
 	if _, exists := AvailableCommands[cleanCmd]; exists {
 		// todo
 	} else {
-		fmt.Print(cleanCmd, ": command not found");
+		fmt.Print(cleanCmd, ": command not found")
 	}
-
 }
