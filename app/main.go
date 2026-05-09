@@ -77,11 +77,23 @@ func handleType(args string) {
 }
 
 func handleCd(args string) {
-	err := os.Chdir(args)
+	path := strings.TrimSpace(args)
 
-	if err != nil {
-		fmt.Printf("cd: %s: No such file or directory\n", args)
+	if path == "" {
 		return
+	}
+
+	if len(strings.Fields(path)) > 1 {
+		fmt.Println("cd: too many arguments")
+		return
+	}
+
+	if path == "~" {
+		path = os.Getenv("HOME")
+	}
+
+	if err := os.Chdir(path); err != nil {
+		fmt.Printf("cd: %s: No such file or directory\n", path)
 	}
 }
 
