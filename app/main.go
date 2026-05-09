@@ -80,7 +80,7 @@ func handleCd(args string) {
 	err := os.Chdir(args)
 
 	if err != nil {
-		fmt.Printf("cd: %s: No such file or directory", args)
+		fmt.Printf("cd: %s: No such file or directory\n", args)
 		return
 	}
 }
