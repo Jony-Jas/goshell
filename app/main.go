@@ -6,6 +6,8 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+
+	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
 var builtins = map[string]struct{}{
@@ -32,36 +34,44 @@ func main() {
 		}
 
 		command, args, _ := strings.Cut(line, " ")
+		parsedArgs := parseArgs(args)
 
 		switch command {
 		case "exit":
 			os.Exit(0)
 
 		case "echo":
-			fmt.Println(args)
+			handleEcho(parsedArgs)
 
 		case "type":
-			handleType(args)
+			handleType(parsedArgs)
 
 		case "pwd":
 			handlePwd()
 
 		case "cd":
-			handleCd(args)
+			handleCd(parsedArgs)
 
 		default:
-			runExternalCommand(command, args)
+			runExternalCommand(command, parsedArgs)
 		}
 	}
 }
 
-func handleType(args string) {
-	fields := strings.Fields(args)
-	if len(fields) == 0 {
+func parseArgs(args string) []string {
+	return utils.ParseShellArgs(args)
+}
+
+func handleEcho(args []string)  {
+	fmt.Println(strings.Join(args, " "))
+}
+
+func handleType(args []string) {
+	if len(args) == 0 {
 		return
 	}
 
-	for _, name := range fields {
+	for _, name := range args {
 		if _, ok := builtins[name]; ok {
 			fmt.Printf("%s is a shell builtin\n", name)
 			continue
@@ -76,23 +86,26 @@ func handleType(args string) {
 	}
 }
 
-func handleCd(args string) {
-	path := strings.TrimSpace(args)
+func handleCd(args []string) {
 
-	if path == "" {
-		return
+	if len(args) == 0 {
+		return;
 	}
 
-	if len(strings.Fields(path)) > 1 {
+	if len(args) > 1 {
 		fmt.Println("cd: too many arguments")
 		return
 	}
 
-	if path == "~" {
+	path := args[0]
+
+	if args[0] == "~" {
 		path = os.Getenv("HOME")
 	}
 
-	if err := os.Chdir(path); err != nil {
+	err := os.Chdir(path)
+
+	if err != nil {
 		fmt.Printf("cd: %s: No such file or directory\n", path)
 	}
 }
@@ -106,14 +119,14 @@ func handlePwd() {
 	fmt.Println(dir)
 }
 
-func runExternalCommand(command, args string) {
+func runExternalCommand(command string, args []string) {
 	_, err := exec.LookPath(command)
 	if err != nil {
 		fmt.Printf("%s: command not found\n", command)
 		return
 	}
 
-	cmd := exec.Command(command, strings.Fields(args)...)
+	cmd := exec.Command(command, args...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		fmt.Print(string(out))
