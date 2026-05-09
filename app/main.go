@@ -13,6 +13,7 @@ var builtins = map[string]struct{}{
 	"type": {},
 	"exit": {},
 	"pwd": {},
+	"cd": {},
 }
 
 func main() {
@@ -45,6 +46,9 @@ func main() {
 		case "pwd":
 			handlePwd()
 
+		case "cd":
+			handleCd(args)
+
 		default:
 			runExternalCommand(command, args)
 		}
@@ -69,6 +73,15 @@ func handleType(args string) {
 		}
 
 		fmt.Printf("%s: not found\n", name)
+	}
+}
+
+func handleCd(args string) {
+	err := os.Chdir(args)
+
+	if err != nil {
+		fmt.Printf("cd: %s: No such file or directory", args)
+		return
 	}
 }
 
