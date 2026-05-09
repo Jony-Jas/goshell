@@ -33,8 +33,9 @@ func main() {
 			continue
 		}
 
-		command, args, _ := strings.Cut(line, " ")
-		parsedArgs := parseArgs(args)
+		parsedLine := utils.ParseShellArgs(line)
+		command := parsedLine[0]
+		parsedArgs := parsedLine[1:]
 
 		switch command {
 		case "exit":
@@ -56,10 +57,6 @@ func main() {
 			runExternalCommand(command, parsedArgs)
 		}
 	}
-}
-
-func parseArgs(args string) []string {
-	return utils.ParseShellArgs(args)
 }
 
 func handleEcho(args []string)  {
