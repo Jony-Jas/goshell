@@ -4,17 +4,29 @@ func ParseShellArgs(input string) []string {
 	args := []string{}
 
 	curr := ""
-	inQuote := false
+	inSingleQuote := false
+	inDoubleQuote := false
 
 	for _, ch := range input {
 
 		switch ch {
 
+		case '"':
+			if inSingleQuote {
+				curr += string(ch)
+			} else {
+				inDoubleQuote = !inDoubleQuote
+			}
+
 		case '\'':
-			inQuote = !inQuote
+			if !inDoubleQuote {
+				inSingleQuote = !inSingleQuote
+			} else {
+				curr += string(ch)
+			}
 
 		case ' ':
-			if inQuote {
+			if inDoubleQuote || inSingleQuote {
 				curr += string(ch)
 			} else if curr != "" {
 				args = append(args, curr)
