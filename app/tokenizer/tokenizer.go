@@ -7,6 +7,7 @@ import (
 
 var RedirectOperators = []string{
 	"1>>",
+	"2>>",
 	"1>",
 	">>",
 	"2>",
@@ -15,6 +16,7 @@ var RedirectOperators = []string{
 
 var AvailableOperators = []string{
 	"1>>",
+	"2>>",
 	"1>",
 	">>",
 	"2>",

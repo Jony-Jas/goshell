@@ -72,7 +72,7 @@ func redirectFlags(op string) (int, error) {
 	case ">", "1>", "2>":
 		return os.O_CREATE | os.O_WRONLY | os.O_TRUNC, nil
 
-	case ">>", "1>>":
+	case ">>", "1>>", "2>>":
 		return os.O_CREATE | os.O_WRONLY | os.O_APPEND, nil
 
 	default:
