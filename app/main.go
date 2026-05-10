@@ -32,6 +32,7 @@ func main() {
 			if errors.Is(err, executor.ErrExit) {
 				os.Exit(0)
 			}
+
 			fmt.Println(err)
 		}
 	}
