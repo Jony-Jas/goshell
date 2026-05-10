@@ -7,18 +7,14 @@ import (
 
 var RedirectOperators = []string{
 	"1>",
+	"2>",
 	">",
 }
 
 var AvailableOperators = []string{
-	"1>>",
-	">>",
-	"&&",
-	"||",
 	"1>",
+	"2>",
 	">",
-	"<",
-	"|",
 }
 
 type TokenType int
