@@ -1,6 +1,6 @@
 package utils
 
-func ParseShellArgs(input string) []string {
+func tokenizeCommand(input string) []string {
 	var args []string
 	var curr []rune
 
@@ -19,7 +19,6 @@ func ParseShellArgs(input string) []string {
 				continue
 			}
 
-			// Escape next character if present
 			if i+1 < len(input) {
 				i++
 				curr = append(curr, rune(input[i]))
