@@ -1,27 +1,38 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
+	"strings"
 
+	"github.com/codecrafters-io/shell-starter-go/app/autocomplete"
 	"github.com/codecrafters-io/shell-starter-go/app/executor"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/tokenizer"
 )
 
 func main() {
-	scanner := bufio.NewScanner(os.Stdin)
-
 	for {
 		fmt.Print("$ ")
 
-		if !scanner.Scan() {
-			break
+		line, err := autocomplete.ReadLineWithTabCompletion()
+
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			fmt.Println(err)
+			continue
 		}
 
-		tokens := tokenizer.Tokenize(scanner.Text())
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}			
+
+		tokens := tokenizer.Tokenize(line)
 		ast, err := parser.New(tokens).Parse()
 		if err != nil {
 			fmt.Println(err)
