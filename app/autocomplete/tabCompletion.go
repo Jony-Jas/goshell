@@ -38,12 +38,14 @@ func ReadLineWithTabCompletion() (string, error) {
 
 			if completed != buf.String() {
 				suffix := completed[len(buf.String()):] + " "
-				
+
 				buf.Reset()
 				buf.WriteString(completed)
 				buf.WriteByte(' ')
 
 				fmt.Print(suffix)
+			} else {
+				fmt.Print("\a")
 			}
 
 		case 127, 8:
