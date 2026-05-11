@@ -10,10 +10,8 @@ import (
 )
 
 func ReadLineWithTabCompletion() (string, error) {
-
 	fd := int(os.Stdin.Fd())
 	oldState, err := term.MakeRaw(fd)
-
 	if err != nil {
 		return "", err
 	}
@@ -21,7 +19,6 @@ func ReadLineWithTabCompletion() (string, error) {
 
 	reader := bufio.NewReader(os.Stdin)
 	var buf strings.Builder
-
 	tabCnt := 0
 
 	for {
@@ -30,7 +27,7 @@ func ReadLineWithTabCompletion() (string, error) {
 			return "", err
 		}
 
-		switch b{
+		switch b {
 		case '\n', '\r':
 			fmt.Print("\r\n")
 			return buf.String(), nil
@@ -41,8 +38,10 @@ func ReadLineWithTabCompletion() (string, error) {
 			if len(matches) == 0 {
 				fmt.Print("\a")
 				tabCnt = 0
+				continue
+			}
 
-			} else if len(matches) == 1 {
+			if len(matches) == 1 {
 				completed := matches[0]
 				suffix := completed[len(buf.String()):]
 
@@ -52,25 +51,24 @@ func ReadLineWithTabCompletion() (string, error) {
 
 				fmt.Print(suffix + " ")
 				tabCnt = 0
+				continue
+			}
 
+			if len(lcp) > len(buf.String()) {
+				suffix := lcp[len(buf.String()):]
+				buf.WriteString(suffix)
+				fmt.Print(suffix)
+				tabCnt = 0
+				continue
+			}
+
+			tabCnt++
+			if tabCnt == 1 {
+				fmt.Print("\a")
 			} else {
-				if len(lcp) > len(buf.String()) {
-					suffix := lcp[len(buf.String()):]
-					
-					buf.WriteString(suffix)
-					fmt.Print(suffix)
-					
-					tabCnt = 0
-				} else {
-					tabCnt++
-					if tabCnt == 1 {
-						fmt.Print("\a")
-					} else {
-						fmt.Printf("\r\n%s", strings.Join(matches, "  "))
-						fmt.Printf("\r\n$ %s", buf.String())
-						tabCnt = 0
-					}
-				}
+				fmt.Printf("\r\n%s", strings.Join(matches, "  "))
+				fmt.Printf("\r\n$ %s", buf.String())
+				tabCnt = 0
 			}
 
 		case 127, 8:
@@ -78,7 +76,7 @@ func ReadLineWithTabCompletion() (string, error) {
 			if len(s) > 0 {
 				buf.Reset()
 				buf.WriteString(s[:len(s)-1])
-				fmt.Print("\b \b") //"Backspace Dance"
+				fmt.Print("\b \b")
 			}
 
 		default:
@@ -86,6 +84,5 @@ func ReadLineWithTabCompletion() (string, error) {
 			buf.WriteByte(b)
 			fmt.Printf("%c", b)
 		}
-		
 	}
 }

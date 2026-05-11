@@ -30,7 +30,7 @@ func main() {
 		line = strings.TrimSpace(line)
 		if line == "" {
 			continue
-		}			
+		}
 
 		tokens := tokenizer.Tokenize(line)
 		ast, err := parser.New(tokens).Parse()
