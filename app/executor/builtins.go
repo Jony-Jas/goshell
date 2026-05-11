@@ -12,7 +12,7 @@ import (
 
 type builtinFunc func(stdout, stderr io.Writer, args []string) error
 
-var builtinNames = map[string]struct{}{
+var BuiltinNames = map[string]struct{}{
 	"echo": {},
 	"type": {},
 	"pwd":  {},
@@ -64,7 +64,7 @@ func handlePwd(stdout, _ io.Writer, _ []string) error {
 
 func handleType(stdout, _ io.Writer, args []string) error {
 	for _, name := range args {
-		if _, ok := builtinNames[name]; ok {
+		if _, ok := BuiltinNames[name]; ok {
 			if _, err := fmt.Fprintf(stdout, "%s is a shell builtin\n", name); err != nil {
 				return err
 			}

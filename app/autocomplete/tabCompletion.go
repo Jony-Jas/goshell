@@ -34,16 +34,21 @@ func ReadLineWithTabCompletion() (string, error) {
 			return buf.String(), nil
 
 		case '\t':
-			completed := completeBuiltin(buf.String())
+			matches := GetCompletions(buf.String())
 
-			if completed != buf.String() {
-				suffix := completed[len(buf.String()):] + " "
-
+			if len(matches) == 1 {
+				completed := matches[0]
+				suffix := completed[len(buf.String()):]
+				
 				buf.Reset()
 				buf.WriteString(completed)
 				buf.WriteByte(' ')
+				
+				fmt.Print(suffix + " ")
 
-				fmt.Print(suffix)
+			} else if len(matches) > 1 {
+				fmt.Print("\a")
+
 			} else {
 				fmt.Print("\a")
 			}
@@ -62,13 +67,4 @@ func ReadLineWithTabCompletion() (string, error) {
 		}
 		
 	}
-}
-
-func completeBuiltin(prefix string) string {
-	if(prefix == "ech") {
-		return "echo"
-	} else if prefix == "exi" {
-		return "exit"
-	}
-	return prefix
 }
