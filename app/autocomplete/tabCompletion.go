@@ -36,33 +36,41 @@ func ReadLineWithTabCompletion() (string, error) {
 			return buf.String(), nil
 
 		case '\t':
-			matches := GetCompletions(buf.String())
-			tabCnt += 1
+			matches, lcp := GetCompletions(buf.String())
 
-			if len(matches) == 1 {
+			if len(matches) == 0 {
+				fmt.Print("\a")
+				tabCnt = 0
+
+			} else if len(matches) == 1 {
 				completed := matches[0]
 				suffix := completed[len(buf.String()):]
-				
+
 				buf.Reset()
 				buf.WriteString(completed)
 				buf.WriteByte(' ')
-				
+
 				fmt.Print(suffix + " ")
 				tabCnt = 0
 
-			} else if len(matches) > 1 {
-				if tabCnt == 1 {
-					fmt.Print("\a")
-					tabCnt += 1
-				} else {
-					fmt.Printf("\r\n%s", strings.Join(matches, " "))
-					fmt.Printf("\r\n$ %s", buf.String())
-					continue
-				}
-
 			} else {
-				fmt.Print("\a")
-				tabCnt = 0
+				if len(lcp) > len(buf.String()) {
+					suffix := lcp[len(buf.String()):]
+					
+					buf.WriteString(suffix)
+					fmt.Print(suffix)
+					
+					tabCnt = 0
+				} else {
+					tabCnt++
+					if tabCnt == 1 {
+						fmt.Print("\a")
+					} else {
+						fmt.Printf("\r\n%s", strings.Join(matches, "  "))
+						fmt.Printf("\r\n$ %s", buf.String())
+						tabCnt = 0
+					}
+				}
 			}
 
 		case 127, 8:
