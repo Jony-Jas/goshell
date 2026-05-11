@@ -22,6 +22,8 @@ func ReadLineWithTabCompletion() (string, error) {
 	reader := bufio.NewReader(os.Stdin)
 	var buf strings.Builder
 
+	tabCnt := 0
+
 	for {
 		b, err := reader.ReadByte()
 		if err != nil {
@@ -35,6 +37,7 @@ func ReadLineWithTabCompletion() (string, error) {
 
 		case '\t':
 			matches := GetCompletions(buf.String())
+			tabCnt += 1
 
 			if len(matches) == 1 {
 				completed := matches[0]
@@ -45,12 +48,21 @@ func ReadLineWithTabCompletion() (string, error) {
 				buf.WriteByte(' ')
 				
 				fmt.Print(suffix + " ")
+				tabCnt = 0
 
 			} else if len(matches) > 1 {
-				fmt.Print("\a")
+				if tabCnt == 1 {
+					fmt.Print("\a")
+					tabCnt += 1
+				} else {
+					fmt.Printf("\r\n%s", strings.Join(matches, " "))
+					fmt.Printf("\r\n$ %s", buf.String())
+					continue
+				}
 
 			} else {
 				fmt.Print("\a")
+				tabCnt = 0
 			}
 
 		case 127, 8:
@@ -62,6 +74,7 @@ func ReadLineWithTabCompletion() (string, error) {
 			}
 
 		default:
+			tabCnt = 0
 			buf.WriteByte(b)
 			fmt.Printf("%c", b)
 		}
