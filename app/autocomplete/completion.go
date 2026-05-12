@@ -67,19 +67,36 @@ func collectMatches(prefix string) []string {
 
 func collectDirMatches(prefix string) []string {
 	matches := []string{}
-	entries, err := os.ReadDir(".")
 
+	dir, base := filepath.Split(prefix)
+
+	readDir := dir
+	if readDir == "" {
+		readDir = "."
+	}
+
+	entries, err := os.ReadDir(readDir)
 	if err != nil {
 		return []string{}
 	}
 
 	for _, entry := range entries {
-		if(strings.HasPrefix(entry.Name(), prefix)) {
-			matches = append(matches, entry.Name())
+		name := entry.Name()
+		
+		if strings.HasPrefix(name, base) {
+			fullMatch := dir + name
+			
+			if entry.IsDir() {
+				fullMatch += string(os.PathSeparator)
+			}
+			
+			matches = append(matches, fullMatch)
 		}
 	}
 
-	return matches;
+	slices.Sort(matches)
+
+	return matches
 }
 
 func longestCommonPrefix(strs []string) string {
