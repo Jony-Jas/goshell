@@ -45,7 +45,11 @@ func ReadLineWithTabCompletion() (string, error) {
 
 			if len(matches) == 1 {
 				completed := matches[0]
-				suffix := completed[len(target):]+" "
+				suffix := completed[len(target):]
+
+				if !strings.HasSuffix(completed, string(os.PathSeparator)) {
+					suffix += " "
+				}
 
 				buf.WriteString(suffix)
 
