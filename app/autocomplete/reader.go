@@ -33,7 +33,9 @@ func ReadLineWithTabCompletion() (string, error) {
 			return buf.String(), nil
 
 		case '\t':
-			matches, lcp := GetCompletions(buf.String())
+			target, matches, lcp := GetCompletions(buf.String())
+
+			// fmt.Println(target, matches, lcp)
 
 			if len(matches) == 0 {
 				fmt.Print("\a")
@@ -43,19 +45,17 @@ func ReadLineWithTabCompletion() (string, error) {
 
 			if len(matches) == 1 {
 				completed := matches[0]
-				suffix := completed[len(buf.String()):]
+				suffix := completed[len(target):]+" "
 
-				buf.Reset()
-				buf.WriteString(completed)
-				buf.WriteByte(' ')
+				buf.WriteString(suffix)
 
-				fmt.Print(suffix + " ")
+				fmt.Print(suffix)
 				tabCnt = 0
 				continue
 			}
 
-			if len(lcp) > len(buf.String()) {
-				suffix := lcp[len(buf.String()):]
+			if len(lcp) > len(target) {
+				suffix := lcp[len(target):]
 				buf.WriteString(suffix)
 				fmt.Print(suffix)
 				tabCnt = 0

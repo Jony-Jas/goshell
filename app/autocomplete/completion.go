@@ -9,9 +9,20 @@ import (
 	"github.com/codecrafters-io/shell-starter-go/app/executor"
 )
 
-func GetCompletions(prefix string) ([]string, string) {
-	matches := collectMatches(prefix)
-	return matches, longestCommonPrefix(matches)
+func GetCompletions(commandLine string) (string, []string, string) {
+	args := strings.Split(commandLine, " ");
+	matches := []string{}
+	target := ""
+	
+	if len(args) == 1 {
+		target = args[0]
+		matches = collectMatches(args[0])
+	} else {
+		target = args[len(args)-1]
+		matches = collectDirMatches(args[len(args)-1])
+	}
+	
+	return target, matches, longestCommonPrefix(matches)
 }
 
 func collectMatches(prefix string) []string {
@@ -52,6 +63,23 @@ func collectMatches(prefix string) []string {
 
 	slices.Sort(matches)
 	return matches
+}
+
+func collectDirMatches(prefix string) []string {
+	matches := []string{}
+	entries, err := os.ReadDir(".")
+
+	if err != nil {
+		return []string{}
+	}
+
+	for _, entry := range entries {
+		if(strings.HasPrefix(entry.Name(), prefix)) {
+			matches = append(matches, entry.Name())
+		}
+	}
+
+	return matches;
 }
 
 func longestCommonPrefix(strs []string) string {
