@@ -14,12 +14,15 @@ import (
 func GetCompletions(commandLine string) (string, []string, string) {
 
 	if strings.Contains(commandLine, " ") {
-		commandName := strings.SplitN(commandLine, " ", 2)[0]
-		if matches := collectScriptMatches(commandName); len(matches) > 0 {
-			target := currentWord(commandLine)
-			return target, matches, longestCommonPrefix(matches)
-		}
+	commandName := strings.SplitN(commandLine, " ", 2)[0]
+
+	target := currentWord(commandLine)
+	previous := findPreviousWord(commandLine)
+
+	if matches := collectScriptMatches(commandName, target, previous); len(matches) > 0 {
+		return target, matches, longestCommonPrefix(matches)
 	}
+}
 
 	args := strings.Split(commandLine, " ");
 	matches := []string{}
@@ -129,16 +132,42 @@ func currentWord(commandLine string) string {
 	if i == -1 {
 		return commandLine
 	}
+
 	return commandLine[i+1:]
 }
 
-func collectScriptMatches(commandName string) []string {
+func findPreviousWord(commandLine string) string {
+	currentPos := strings.LastIndex(commandLine, " ")
+	if currentPos <= 0 {
+		return ""
+	}
+
+	beforeCurrent := strings.TrimRight(commandLine[:currentPos], " ")
+	if beforeCurrent == "" {
+		return ""
+	}
+
+	prevPos := strings.LastIndex(beforeCurrent, " ")
+	if prevPos == -1 {
+		return beforeCurrent
+	}
+
+	return beforeCurrent[prevPos+1:]
+}
+
+func collectScriptMatches(commandName, current, previous string) []string {
 	script, ok := completion.Lookup(commandName)
 	if !ok {
 		return nil
 	}
 
-	out, err := exec.Command(script).Output()
+	out, err := exec.Command(
+		script,
+		commandName,
+		current,
+		previous,
+	).Output()
+
 	if err != nil {
 		return nil
 	}
