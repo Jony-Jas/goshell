@@ -7,27 +7,27 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/executor/completion"
+	"github.com/codecrafters-io/shell-starter-go/app/completion"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
 type builtinFunc func(stdout, stderr io.Writer, args []string) error
 
 var BuiltinNames = map[string]struct{}{
-	"echo": {},
-	"type": {},
-	"pwd":  {},
-	"cd":   {},
-	"exit": {},
+	"echo":     {},
+	"type":     {},
+	"pwd":      {},
+	"cd":       {},
+	"exit":     {},
 	"complete": {},
 }
 
 var builtins = map[string]builtinFunc{
-	"echo": handleEcho,
-	"type": handleType,
-	"pwd":  handlePwd,
-	"cd":   handleCd,
-	"exit": handleExit,
+	"echo":     handleEcho,
+	"type":     handleType,
+	"pwd":      handlePwd,
+	"cd":       handleCd,
+	"exit":     handleExit,
 	"complete": completion.HandleComplete,
 }
 

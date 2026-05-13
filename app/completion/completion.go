@@ -6,10 +6,10 @@ import (
 	"strings"
 )
 
-var completeRegistry = make(map[string]string)
+var registry = make(map[string]string)
 
 func Lookup(command string) (string, bool) {
-	v, ok := completeRegistry[command]
+	v, ok := registry[command]
 	return v, ok
 }
 
@@ -33,6 +33,13 @@ func HandleComplete(stdout io.Writer, stderr io.Writer, args []string) error {
 				flags["C"] = []string{args[i+1], args[i+2]}
 				i += 2
 
+			case 'r':
+				if i+1 >= len(args) {
+					return fmt.Errorf("complete: -r requires an argument")
+				}
+				flags["r"] = []string{args[i+1]}
+				i++
+
 			default:
 				return fmt.Errorf("complete: -%c: invalid option", args[i][1])
 			}
@@ -41,17 +48,27 @@ func HandleComplete(stdout io.Writer, stderr io.Writer, args []string) error {
 
 	if val, ok := flags["p"]; ok {
 		targetName := val[0]
-		if value, ok := completeRegistry[targetName]; ok {
+		if value, ok := registry[targetName]; ok {
 			fmt.Fprintf(stdout, "complete -C '%s' %s\n", value, targetName)
 		} else {
 			fmt.Fprintf(stdout, "complete: %s: no completion specification\n", targetName)
 		}
+
+		return nil
 	}
 
 	if val, ok := flags["C"]; ok {
 		completionCommand := val[0]
 		targetName := val[1]
-		completeRegistry[targetName] = completionCommand
+		registry[targetName] = completionCommand
+
+		return nil
+	}
+
+	if val, ok := flags["r"]; ok {
+		delete(registry, val[0])
+
+		return nil
 	}
 
 	return nil

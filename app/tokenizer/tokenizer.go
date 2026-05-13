@@ -26,8 +26,6 @@ var RedirectOperators = []string{
 	">",
 }
 
-var AvailableOperators = RedirectOperators
-
 func Tokenize(cmd string) []Token {
 	var tokens []Token
 
@@ -97,7 +95,7 @@ func Tokenize(cmd string) []Token {
 }
 
 func matchOperator(s string) (string, bool) {
-	for _, op := range AvailableOperators {
+	for _, op := range RedirectOperators {
 		if strings.HasPrefix(s, op) {
 			return op, true
 		}

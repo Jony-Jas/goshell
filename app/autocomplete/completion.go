@@ -8,27 +8,27 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/codecrafters-io/shell-starter-go/app/completion"
 	"github.com/codecrafters-io/shell-starter-go/app/executor"
-	"github.com/codecrafters-io/shell-starter-go/app/executor/completion"
 )
 
 func GetCompletions(commandLine string) (string, []string, string) {
 
 	if strings.Contains(commandLine, " ") {
-	commandName := strings.SplitN(commandLine, " ", 2)[0]
+		commandName := strings.SplitN(commandLine, " ", 2)[0]
 
-	target := currentWord(commandLine)
-	previous := findPreviousWord(commandLine)
+		target := currentWord(commandLine)
+		previous := findPreviousWord(commandLine)
 
-	if matches := collectScriptMatches(commandLine, commandName, target, previous); len(matches) > 0 {
-		return target, matches, longestCommonPrefix(matches)
+		if matches := collectScriptMatches(commandLine, commandName, target, previous); len(matches) > 0 {
+			return target, matches, longestCommonPrefix(matches)
+		}
 	}
-}
 
-	args := strings.Split(commandLine, " ");
+	args := strings.Split(commandLine, " ")
 	matches := []string{}
 	target := ""
-	
+
 	if len(args) == 1 {
 		target = args[0]
 		matches = collectMatches(args[0])
@@ -36,7 +36,7 @@ func GetCompletions(commandLine string) (string, []string, string) {
 		target = args[len(args)-1]
 		matches = collectDirMatches(args[len(args)-1])
 	}
-	
+
 	return target, matches, longestCommonPrefix(matches)
 }
 
@@ -97,14 +97,14 @@ func collectDirMatches(prefix string) []string {
 
 	for _, entry := range entries {
 		name := entry.Name()
-		
+
 		if strings.HasPrefix(name, base) {
 			fullMatch := dir + name
-			
+
 			if entry.IsDir() {
 				fullMatch += string(os.PathSeparator)
 			}
-			
+
 			matches = append(matches, fullMatch)
 		}
 	}
