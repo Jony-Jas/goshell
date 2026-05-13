@@ -18,6 +18,7 @@ var BuiltinNames = map[string]struct{}{
 	"pwd":  {},
 	"cd":   {},
 	"exit": {},
+	"complete": {},
 }
 
 var builtins = map[string]builtinFunc{
@@ -26,6 +27,7 @@ var builtins = map[string]builtinFunc{
 	"pwd":  handlePwd,
 	"cd":   handleCd,
 	"exit": handleExit,
+	"complete": handleComplete,
 }
 
 func executeCommand(node *parser.CommandNode, stdout, stderr *os.File) error {
@@ -105,5 +107,9 @@ func handleCd(_ io.Writer, stderr io.Writer, args []string) error {
 		return writeErr
 	}
 
+	return nil
+}
+
+func handleComplete(_ io.Writer, stderr io.Writer, args []string) error {
 	return nil
 }
