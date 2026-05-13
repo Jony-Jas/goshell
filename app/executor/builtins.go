@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/codecrafters-io/shell-starter-go/app/executor/completion"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
@@ -27,7 +28,7 @@ var builtins = map[string]builtinFunc{
 	"pwd":  handlePwd,
 	"cd":   handleCd,
 	"exit": handleExit,
-	"complete": handleComplete,
+	"complete": completion.HandleComplete,
 }
 
 func executeCommand(node *parser.CommandNode, stdout, stderr *os.File) error {
@@ -107,9 +108,5 @@ func handleCd(_ io.Writer, stderr io.Writer, args []string) error {
 		return writeErr
 	}
 
-	return nil
-}
-
-func handleComplete(_ io.Writer, stderr io.Writer, args []string) error {
 	return nil
 }
