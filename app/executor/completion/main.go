@@ -38,7 +38,7 @@ func HandleComplete(stdout io.Writer, stderr io.Writer, args []string) error {
 	if val, ok := flags["p"]; ok {
 		targetName := val[0]
 		if value, ok := completeRegistry[targetName]; ok {
-			fmt.Fprintf(stdout, "complete -C %s %s\n", value, targetName)
+			fmt.Fprintf(stdout, "complete -C '%s' %s\n", value, targetName)
 		} else {
 			fmt.Fprintf(stdout, "complete: %s: no completion specification\n", targetName)
 		}
