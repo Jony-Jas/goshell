@@ -1,6 +1,7 @@
 package autocomplete
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -161,15 +162,20 @@ func collectScriptMatches(commandLine, commandName, current, previous string) []
 		return nil
 	}
 
-	os.Setenv("COMP_LINE", commandLine)
-	os.Setenv("COMP_POINT", string(len(commandLine)))
-
-	out, err := exec.Command(
+	cmd := exec.Command(
 		script,
 		commandName,
 		current,
 		previous,
-	).Output()
+	)
+
+	cmd.Env = append(
+		os.Environ(),
+		"COMP_LINE="+commandLine,
+		fmt.Sprintf("COMP_POINT=%d", len(commandLine)),
+	)
+
+	out, err := cmd.Output()
 
 	if err != nil {
 		return nil
