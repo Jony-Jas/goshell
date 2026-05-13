@@ -19,7 +19,7 @@ func GetCompletions(commandLine string) (string, []string, string) {
 	target := currentWord(commandLine)
 	previous := findPreviousWord(commandLine)
 
-	if matches := collectScriptMatches(commandName, target, previous); len(matches) > 0 {
+	if matches := collectScriptMatches(commandLine, commandName, target, previous); len(matches) > 0 {
 		return target, matches, longestCommonPrefix(matches)
 	}
 }
@@ -155,11 +155,14 @@ func findPreviousWord(commandLine string) string {
 	return beforeCurrent[prevPos+1:]
 }
 
-func collectScriptMatches(commandName, current, previous string) []string {
+func collectScriptMatches(commandLine, commandName, current, previous string) []string {
 	script, ok := completion.Lookup(commandName)
 	if !ok {
 		return nil
 	}
+
+	os.Setenv("COMP_LINE", commandLine)
+	os.Setenv("COMP_POINT", string(len(commandLine)))
 
 	out, err := exec.Command(
 		script,
