@@ -8,27 +8,31 @@ import (
 
 var completeRegistry = make(map[string]string)
 
+func Lookup(command string) (string, bool) {
+	v, ok := completeRegistry[command]
+	return v, ok
+}
+
 func HandleComplete(stdout io.Writer, stderr io.Writer, args []string) error {
 	flags := map[string][]string{}
 
 	for i := 0; i < len(args); i++ {
 		if strings.HasPrefix(args[i], "-") && len(args[i]) > 1 {
 			switch args[i][1] {
-			
 			case 'p':
 				if i+1 >= len(args) {
 					return fmt.Errorf("complete: -p requires an argument")
 				}
 				flags["p"] = []string{args[i+1]}
 				i++
-				
+
 			case 'C':
 				if i+2 >= len(args) {
 					return fmt.Errorf("complete: -C requires two arguments")
 				}
 				flags["C"] = []string{args[i+1], args[i+2]}
 				i += 2
-				
+
 			default:
 				return fmt.Errorf("complete: -%c: invalid option", args[i][1])
 			}
@@ -47,7 +51,6 @@ func HandleComplete(stdout io.Writer, stderr io.Writer, args []string) error {
 	if val, ok := flags["C"]; ok {
 		completionCommand := val[0]
 		targetName := val[1]
-		
 		completeRegistry[targetName] = completionCommand
 	}
 

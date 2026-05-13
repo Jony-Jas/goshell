@@ -35,8 +35,6 @@ func ReadLineWithTabCompletion() (string, error) {
 		case '\t':
 			target, matches, lcp := GetCompletions(buf.String())
 
-			// fmt.Println(target, matches, lcp)
-
 			if len(matches) == 0 {
 				fmt.Print("\a")
 				tabCnt = 0

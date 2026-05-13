@@ -2,14 +2,25 @@ package autocomplete
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/executor"
+	"github.com/codecrafters-io/shell-starter-go/app/executor/completion"
 )
 
 func GetCompletions(commandLine string) (string, []string, string) {
+
+	if strings.Contains(commandLine, " ") {
+		commandName := strings.SplitN(commandLine, " ", 2)[0]
+		if matches := collectScriptMatches(commandName); len(matches) > 0 {
+			target := currentWord(commandLine)
+			return target, matches, longestCommonPrefix(matches)
+		}
+	}
+
 	args := strings.Split(commandLine, " ");
 	matches := []string{}
 	target := ""
@@ -111,4 +122,31 @@ func longestCommonPrefix(strs []string) string {
 	}
 
 	return first[:i]
+}
+
+func currentWord(commandLine string) string {
+	i := strings.LastIndex(commandLine, " ")
+	if i == -1 {
+		return commandLine
+	}
+	return commandLine[i+1:]
+}
+
+func collectScriptMatches(commandName string) []string {
+	script, ok := completion.Lookup(commandName)
+	if !ok {
+		return nil
+	}
+
+	out, err := exec.Command(script).Output()
+	if err != nil {
+		return nil
+	}
+
+	text := strings.TrimRight(string(out), "\r\n")
+	if text == "" {
+		return nil
+	}
+
+	return strings.Split(text, "\n")
 }
