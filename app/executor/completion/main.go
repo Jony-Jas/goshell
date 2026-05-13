@@ -9,24 +9,46 @@ import (
 var completeRegistry = make(map[string]string)
 
 func HandleComplete(stdout io.Writer, stderr io.Writer, args []string) error {
-	pFlag := ""
+	flags := map[string][]string{}
 
-	for i:=0;i<len(args);i++ {
-		if strings.HasPrefix(args[i], "-") {
+	for i := 0; i < len(args); i++ {
+		if strings.HasPrefix(args[i], "-") && len(args[i]) > 1 {
 			switch args[i][1] {
+			
 			case 'p':
-				pFlag = args[i+1]
+				if i+1 >= len(args) {
+					return fmt.Errorf("complete: -p requires an argument")
+				}
+				flags["p"] = []string{args[i+1]}
 				i++
+				
+			case 'C':
+				if i+2 >= len(args) {
+					return fmt.Errorf("complete: -C requires two arguments")
+				}
+				flags["C"] = []string{args[i+1], args[i+2]}
+				i += 2
+				
 			default:
-				return fmt.Errorf(string(args[i][1])," arg not found")
+				return fmt.Errorf("complete: -%c: invalid option", args[i][1])
 			}
 		}
 	}
 
-	if value, ok := completeRegistry[pFlag]; ok{
-		fmt.Fprintf(stdout, "%s\n", value);
-	} else {
-		fmt.Fprintf(stdout, "complete: %s: no completion specification\n", pFlag);
+	if val, ok := flags["p"]; ok {
+		targetName := val[0]
+		if value, ok := completeRegistry[targetName]; ok {
+			fmt.Fprintf(stdout, "%s\n", value)
+		} else {
+			fmt.Fprintf(stdout, "complete: %s: no completion specification\n", targetName)
+		}
+	}
+
+	if val, ok := flags["C"]; ok {
+		completionCommand := val[0]
+		targetName := val[1]
+		
+		completeRegistry[targetName] = completionCommand
 	}
 
 	return nil
