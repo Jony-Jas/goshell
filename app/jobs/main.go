@@ -15,8 +15,7 @@ var jobCount = 0
 
 var jobList []Job = []Job{}
 
-func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
-	
+func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
 	jobCount++
 
 	cmd := exec.Command(args[0], args[1:len(args)-1]...)
@@ -33,6 +32,14 @@ func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
 	jobList = append(jobList, newJob)
 
 	fmt.Fprintf(stdout, "[%d] %d\r\n", newJob.id, newJob.pid)
+
+	return nil
+}
+
+func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
+	for _, job := range jobList {
+		fmt.Fprintf(stdout, "[%d] %d\r\n", job.id, job.pid)
+	}
 
 	return nil
 }
