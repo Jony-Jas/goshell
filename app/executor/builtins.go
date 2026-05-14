@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/completion"
+	"github.com/codecrafters-io/shell-starter-go/app/jobs"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
@@ -20,6 +21,7 @@ var BuiltinNames = map[string]struct{}{
 	"cd":       {},
 	"exit":     {},
 	"complete": {},
+	"jobs": {},
 }
 
 var builtins = map[string]builtinFunc{
@@ -29,6 +31,7 @@ var builtins = map[string]builtinFunc{
 	"cd":       handleCd,
 	"exit":     handleExit,
 	"complete": completion.HandleComplete,
+	"jobs": jobs.HandleJobs,
 }
 
 func executeCommand(node *parser.CommandNode, stdout, stderr *os.File) error {
