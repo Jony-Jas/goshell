@@ -15,10 +15,10 @@ type Job struct {
 	status string
 }
 
+// You can delete jobCount and availableIdQueue!
 var (
-	jobCount = 0
 	jobList  = []Job{}
-	jobMutex sync.Mutex // Protects our jobList from concurrent read/write panics
+	jobMutex sync.Mutex
 )
 
 func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
@@ -27,8 +27,20 @@ func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
 	}
 
 	jobMutex.Lock()
-	jobCount++
-	currentID := jobCount
+	currentID := 1
+	for {
+		isTaken := false
+		for _, job := range jobList {
+			if job.id == currentID {
+				isTaken = true
+				break
+			}
+		}
+		if !isTaken {
+			break
+		}
+		currentID++
+	}
 	jobMutex.Unlock()
 
 	execArgs := args[:len(args)-1]
