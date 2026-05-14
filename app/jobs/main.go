@@ -5,6 +5,7 @@ import (
 	"io"
 	"os/exec"
 	"strings"
+	"sync"
 )
 
 type Job struct {
@@ -14,16 +15,21 @@ type Job struct {
 	status string
 }
 
-var jobCount = 0
-
-var jobList []Job = []Job{}
+var (
+	jobCount = 0
+	jobList  = []Job{}
+	jobMutex sync.Mutex // Protects our jobList from concurrent read/write panics
+)
 
 func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
 	if len(args) < 2 {
 		return fmt.Errorf("syntax error: unexpected token `&`")
 	}
 
+	jobMutex.Lock()
 	jobCount++
+	currentID := jobCount
+	jobMutex.Unlock()
 
 	execArgs := args[:len(args)-1]
 	cmd := exec.Command(execArgs[0], execArgs[1:]...)
@@ -36,23 +42,45 @@ func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
 		return fmt.Errorf("error starting command: %v", err)
 	}
 
-	cmdStr := strings.Join(args, " ")
-
 	newJob := Job{
-		id:     jobCount,
+		id:     currentID,
 		pid:    cmd.Process.Pid,
-		cmdStr: cmdStr,
+		cmdStr: strings.Join(args, " "),
 		status: "Running",
 	}
 
+	jobMutex.Lock()
 	jobList = append(jobList, newJob)
+	jobMutex.Unlock()
 
 	fmt.Fprintf(stdout, "[%d] %d\n", newJob.id, newJob.pid)
+
+	// THE REAPER GOROUTINE
+	go func(id int, c *exec.Cmd) {
+		c.Wait()
+
+		jobMutex.Lock()
+		defer jobMutex.Unlock()
+
+		for i := range jobList {
+			if jobList[i].id == id {
+				jobList[i].status = "Done"
+				cleanCmd := strings.TrimSuffix(jobList[i].cmdStr, "&")
+				jobList[i].cmdStr = strings.TrimSpace(cleanCmd)
+				break
+			}
+		}
+	}(currentID, cmd)
 
 	return nil
 }
 
 func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
+	jobMutex.Lock()
+	defer jobMutex.Unlock()
+
+	var activeJobs []Job
+
 	for i, job := range jobList {
 		marker := ' '
 		if i == len(jobList)-1 {
@@ -62,7 +90,13 @@ func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
 		}
 
 		fmt.Fprintf(stdout, "[%d]%c  %-24s%s\n", job.id, marker, job.status, job.cmdStr)
+
+		if job.status != "Done" {
+			activeJobs = append(activeJobs, job)
+		}
 	}
+
+	jobList = activeJobs
 
 	return nil
 }
