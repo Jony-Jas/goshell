@@ -100,3 +100,30 @@ func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
 
 	return nil
 }
+
+func CheckRunningJobs(stdout io.Writer) {
+
+	jobMutex.Lock()
+	defer jobMutex.Unlock()
+
+	var activeJobs []Job
+
+	for i, job := range jobList {
+		marker := ' '
+		if i == len(jobList)-1 {
+			marker = '+'
+		} else if i == len(jobList)-2 {
+			marker = '-'
+		}
+
+		
+		if job.status != "Done" {
+			activeJobs = append(activeJobs, job)
+		} else {
+			fmt.Fprintf(stdout, "[%d]%c  %-24s%s\n", job.id, marker, job.status, job.cmdStr)
+		}
+	}
+
+	jobList = activeJobs
+
+}

@@ -9,12 +9,14 @@ import (
 
 	"github.com/codecrafters-io/shell-starter-go/app/autocomplete"
 	"github.com/codecrafters-io/shell-starter-go/app/executor"
+	"github.com/codecrafters-io/shell-starter-go/app/jobs"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/tokenizer"
 )
 
 func main() {
 	for {
+		jobs.CheckRunningJobs(os.Stdout)
 		fmt.Print("$ ")
 
 		line, err := autocomplete.ReadLineWithTabCompletion()
