@@ -39,6 +39,10 @@ func executeCommand(node *parser.CommandNode, stdout, stderr *os.File) error {
 		return nil
 	}
 
+	if node.Args[len(node.Args)-1] == "&" {
+		return jobs.HandleJobs(stdout, stderr, node.Args)
+	}
+
 	command := node.Args[0]
 	args := node.Args[1:]
 
