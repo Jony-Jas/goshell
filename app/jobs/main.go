@@ -16,16 +16,24 @@ var jobCount = 0
 var jobList []Job = []Job{}
 
 func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
+	if len(args) < 2 {
+		return fmt.Errorf("syntax error: unexpected token `&`")
+	}
+
 	jobCount++
 
 	cmd := exec.Command(args[0], args[1:len(args)-1]...)
+
+	cmd.Stdout = stdout
+	cmd.Stderr = stderr
+
 	err := cmd.Start()
 	if err != nil {
-		return fmt.Errorf("Error starting command:")
+		return fmt.Errorf("error starting command: %v", err)
 	}
 
 	newJob := Job{
-		id: jobCount,
+		id:  jobCount,
 		pid: cmd.Process.Pid,
 	}
 
