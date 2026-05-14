@@ -4,11 +4,14 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"strings"
 )
 
 type Job struct {
-	id int
-	pid int
+	id     int
+	pid    int
+	cmdStr string
+	status string
 }
 
 var jobCount = 0
@@ -22,7 +25,8 @@ func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
 
 	jobCount++
 
-	cmd := exec.Command(args[0], args[1:len(args)-1]...)
+	execArgs := args[:len(args)-1]
+	cmd := exec.Command(execArgs[0], execArgs[1:]...)
 
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
@@ -32,21 +36,32 @@ func RunJob(stdout io.Writer, stderr io.Writer, args []string) error {
 		return fmt.Errorf("error starting command: %v", err)
 	}
 
+	cmdStr := strings.Join(args, " ")
+
 	newJob := Job{
-		id:  jobCount,
-		pid: cmd.Process.Pid,
+		id:     jobCount,
+		pid:    cmd.Process.Pid,
+		cmdStr: cmdStr,
+		status: "Running",
 	}
 
 	jobList = append(jobList, newJob)
 
-	fmt.Fprintf(stdout, "[%d] %d\r\n", newJob.id, newJob.pid)
+	fmt.Fprintf(stdout, "[%d] %d\n", newJob.id, newJob.pid)
 
 	return nil
 }
 
 func HandleJobs(stdout io.Writer, stderr io.Writer, args []string) error {
-	for _, job := range jobList {
-		fmt.Fprintf(stdout, "[%d] %d\r\n", job.id, job.pid)
+	for i, job := range jobList {
+		marker := ' '
+		if i == len(jobList)-1 {
+			marker = '+'
+		} else if i == len(jobList)-2 {
+			marker = '-'
+		}
+
+		fmt.Fprintf(stdout, "[%d]%c  %-24s%s\n", job.id, marker, job.status, job.cmdStr)
 	}
 
 	return nil
