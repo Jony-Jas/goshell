@@ -7,7 +7,7 @@ import (
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
-func executeRedirect(node *parser.RedirectNode, stdout, stderr *os.File) error {
+func executeRedirect(node *parser.RedirectNode, stdout, stderr, stdin *os.File) error {
 	flags, err := redirectFlags(node.Operator)
 	if err != nil {
 		return err
@@ -21,9 +21,9 @@ func executeRedirect(node *parser.RedirectNode, stdout, stderr *os.File) error {
 
 	switch node.Operator {
 	case ">", "1>", ">>", "1>>":
-		return execute(node.Command, file, stderr)
+		return execute(node.Command, file, stderr, stdin)
 	case "2>", "2>>":
-		return execute(node.Command, stdout, file)
+		return execute(node.Command, stdout, file, stdin)
 	default:
 		return fmt.Errorf("unsupported redirect operator: %s", node.Operator)
 	}

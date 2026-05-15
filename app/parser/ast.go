@@ -11,3 +11,7 @@ type RedirectNode struct {
 	Operator string
 	File     string
 }
+
+type PipelineNode struct {
+	Node []Node
+}

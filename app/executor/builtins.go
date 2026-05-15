@@ -21,7 +21,7 @@ var BuiltinNames = map[string]struct{}{
 	"cd":       {},
 	"exit":     {},
 	"complete": {},
-	"jobs": {},
+	"jobs":     {},
 }
 
 var builtins = map[string]builtinFunc{
@@ -31,10 +31,10 @@ var builtins = map[string]builtinFunc{
 	"cd":       handleCd,
 	"exit":     handleExit,
 	"complete": completion.HandleComplete,
-	"jobs": jobs.HandleJobs,
+	"jobs":     jobs.HandleJobs,
 }
 
-func executeCommand(node *parser.CommandNode, stdout, stderr *os.File) error {
+func executeCommand(node *parser.CommandNode, stdout, stderr, stdin *os.File) error {
 	if node == nil || len(node.Args) == 0 {
 		return nil
 	}
@@ -50,7 +50,7 @@ func executeCommand(node *parser.CommandNode, stdout, stderr *os.File) error {
 		return builtin(stdout, stderr, args)
 	}
 
-	return runExternalCommand(command, args, stdout, stderr)
+	return runExternalCommand(command, args, stdout, stderr, stdin)
 }
 
 func handleExit(_, _ io.Writer, _ []string) error {

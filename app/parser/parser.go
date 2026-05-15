@@ -16,6 +16,37 @@ func New(tokens []tokenizer.Token) *Parser {
 }
 
 func (p *Parser) Parse() (Node, error) {
+	if p.isAtEnd() {
+		return nil, fmt.Errorf("empty command")
+	}
+
+	first, err := p.parseStage()
+	if err != nil {
+		return nil, err
+	}
+
+	stages := []Node{first}
+	for p.peekPipe() {
+		p.next() // consume |
+		if p.isAtEnd() {
+			return nil, fmt.Errorf("expected command after |")
+		}
+
+		next, err := p.parseStage()
+		if err != nil {
+			return nil, err
+		}
+		stages = append(stages, next)
+	}
+
+	if len(stages) == 1 {
+		return stages[0], nil
+	}
+
+	return &PipelineNode{Node: stages}, nil
+}
+
+func (p *Parser) parseStage() (Node, error) {
 	command, err := p.parseCommand()
 	if err != nil {
 		return nil, err
@@ -56,10 +87,10 @@ func (p *Parser) parseCommand() (*CommandNode, error) {
 	for !p.isAtEnd() {
 		tok, ok := p.peek()
 		if !ok {
-			return &CommandNode{}, fmt.Errorf("error parsing")
+			break
 		}
 
-		if tok.Type == tokenizer.OPERATOR {
+		if tok.Type == tokenizer.PIPE || tok.Type == tokenizer.OPERATOR {
 			break
 		}
 
@@ -72,7 +103,7 @@ func (p *Parser) parseCommand() (*CommandNode, error) {
 	}
 
 	if len(args) == 0 {
-		return &CommandNode{}, fmt.Errorf("empty command")
+		return nil, fmt.Errorf("empty command")
 	}
 
 	return &CommandNode{Args: args}, nil
@@ -117,4 +148,12 @@ func (p *Parser) next() (tokenizer.Token, bool) {
 	tok := p.tokens[p.pos]
 	p.pos++
 	return tok, true
+}
+
+func (p *Parser) peekPipe() bool {
+	if p.isAtEnd() {
+		return false
+	}
+	tok, ok := p.peek()
+	return ok && tok.Type == tokenizer.PIPE
 }

@@ -10,6 +10,7 @@ type TokenType int
 const (
 	WORD TokenType = iota
 	OPERATOR
+	PIPE
 )
 
 type Token struct {
@@ -35,6 +36,12 @@ func Tokenize(cmd string) []Token {
 			continue
 		}
 
+		if cmd[i] == '|' {
+			tokens = append(tokens, Token{Type: PIPE, Literal: "|"})
+			i++
+			continue
+		}
+
 		if op, ok := matchOperator(cmd[i:]); ok {
 			tokens = append(tokens, Token{Type: OPERATOR, Literal: op})
 			i += len(op)
@@ -54,6 +61,9 @@ func Tokenize(cmd string) []Token {
 
 			if !inSingleQuote && !inDoubleQuote {
 				if _, ok := matchOperator(cmd[i:]); ok {
+					break
+				}
+				if ch == '|' {
 					break
 				}
 			}

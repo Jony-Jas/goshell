@@ -128,7 +128,6 @@ func CheckRunningJobs(stdout io.Writer) {
 			marker = '-'
 		}
 
-		
 		if job.status != "Done" {
 			activeJobs = append(activeJobs, job)
 		} else {
