@@ -1,9 +1,11 @@
 package executor
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
@@ -13,7 +15,7 @@ func executePipeline(node *parser.PipelineNode, stdout, stderr, stdin *os.File) 
 		return nil
 	}
 
-	cmds := make([]*exec.Cmd, 0, len(node.Node))
+	waits := make([]func() error, 0, len(node.Node))
 	var prevRead *os.File
 	if stdin != nil {
 		prevRead = stdin
@@ -28,53 +30,59 @@ func executePipeline(node *parser.PipelineNode, stdout, stderr, stdin *os.File) 
 			return fmt.Errorf("empty command")
 		}
 
-		cmd, err := newExternalCommand(cmdNode.Args[0], cmdNode.Args[1:], stdout, stderr, prevRead)
-		if err != nil || cmd == nil {
-			return err
-		}
-
 		var nextRead *os.File
+		stageStdout := stdout
+		closeStageStdout := false
 		if i < len(node.Node)-1 {
 			r, w, err := os.Pipe()
 			if err != nil {
 				return err
 			}
-			cmd.Stdout = w
+			stageStdout = w
+			closeStageStdout = true
 			nextRead = r
-			cmds = append(cmds, cmd)
-
-			if err := cmd.Start(); err != nil {
-				_ = r.Close()
-				_ = w.Close()
-				return err
-			}
-
-			_ = w.Close()
-			if prevRead != nil && prevRead != stdin {
-				_ = prevRead.Close()
-			}
-			prevRead = nextRead
-			continue
 		}
 
-		cmd.Stdout = stdout
-		cmds = append(cmds, cmd)
-
-		if err := cmd.Start(); err != nil {
+		wait, err := startPipelineStage(cmdNode, stageStdout, stderr, prevRead, closeStageStdout)
+		if err != nil {
+			if closeStageStdout {
+				_ = stageStdout.Close()
+			}
+			if nextRead != nil {
+				_ = nextRead.Close()
+			}
 			if prevRead != nil && prevRead != stdin {
 				_ = prevRead.Close()
 			}
 			return err
 		}
 
+		if wait == nil {
+			if closeStageStdout {
+				_ = stageStdout.Close()
+			}
+			if nextRead != nil {
+				_ = nextRead.Close()
+			}
+			if prevRead != nil && prevRead != stdin {
+				_ = prevRead.Close()
+			}
+			break
+		}
+
+		waits = append(waits, wait)
 		if prevRead != nil && prevRead != stdin {
 			_ = prevRead.Close()
 		}
+		prevRead = nextRead
 	}
 
-	for _, cmd := range cmds {
-		if err := cmd.Wait(); err != nil {
+	for _, wait := range waits {
+		if err := wait(); err != nil {
 			if _, ok := err.(*exec.ExitError); ok {
+				continue
+			}
+			if isIgnoredPipelineWriteError(err) {
 				continue
 			}
 			return err
@@ -82,4 +90,47 @@ func executePipeline(node *parser.PipelineNode, stdout, stderr, stdin *os.File) 
 	}
 
 	return nil
+}
+
+func startPipelineStage(node *parser.CommandNode, stdout, stderr, stdin *os.File, closeStdout bool) (func() error, error) {
+	command := node.Args[0]
+	args := node.Args[1:]
+
+	if builtin, ok := builtins[command]; ok {
+		done := make(chan error, 1)
+		go func() {
+			if closeStdout {
+				defer stdout.Close()
+			}
+			done <- builtin(stdout, stderr, args)
+		}()
+
+		return func() error {
+			return <-done
+		}, nil
+	}
+
+	cmd, err := newExternalCommand(command, args, stdout, stderr, stdin)
+	if err != nil || cmd == nil {
+		return nil, err
+	}
+
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+
+	if closeStdout {
+		_ = stdout.Close()
+	}
+
+	return cmd.Wait, nil
+}
+
+func isIgnoredPipelineWriteError(err error) bool {
+	if errors.Is(err, os.ErrClosed) {
+		return true
+	}
+
+	message := strings.ToLower(err.Error())
+	return strings.Contains(message, "broken pipe") || strings.Contains(message, "pipe is being closed")
 }
