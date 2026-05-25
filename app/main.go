@@ -9,6 +9,7 @@ import (
 
 	"github.com/codecrafters-io/shell-starter-go/app/autocomplete"
 	"github.com/codecrafters-io/shell-starter-go/app/executor"
+	"github.com/codecrafters-io/shell-starter-go/app/history"
 	"github.com/codecrafters-io/shell-starter-go/app/jobs"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/tokenizer"
@@ -34,6 +35,7 @@ func main() {
 			continue
 		}
 
+		history.AddToHistory(line)
 		tokens := tokenizer.Tokenize(line)
 		ast, err := parser.New(tokens).Parse()
 		if err != nil {
