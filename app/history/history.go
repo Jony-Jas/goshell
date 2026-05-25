@@ -12,12 +12,26 @@ import (
 var historyStack []string
 
 func HandleHistory(stdout, stderr io.Writer, args []string) error {
-	if len(args) > 0 && args[0] == "-r" {
-		if len(args) != 2 {
-			_, err := fmt.Fprintln(stderr, "history: invalid arguments")
-			return err
+	if len(args) > 0 {
+
+		switch args[0] {
+
+		case "-r":
+			if len(args) != 2 {
+				_, err := fmt.Fprintln(stderr, "history: invalid arguments")
+				return err
+			}
+
+			return LoadFromFile(args[1])
+
+		case "-w":
+			if len(args) != 2 {
+				_, err := fmt.Fprintln(stderr, "history: invalid arguments")
+				return err
+			}
+
+			return WriteToFile(args[1])
 		}
-		return LoadFromFile(args[1])
 	}
 
 	n := len(historyStack)
@@ -51,6 +65,24 @@ func Get(index int) (string, bool) {
 
 func Len() int {
 	return len(historyStack)
+}
+
+func WriteToFile(path string) error {
+	file, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	writer := bufio.NewWriter(file)
+
+	for _, cmd := range historyStack {
+		if _, err := writer.WriteString(cmd + "\n"); err != nil {
+			return err
+		}
+	}
+
+	return writer.Flush()
 }
 
 func LoadFromFile(path string) error {
