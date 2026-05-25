@@ -10,6 +10,7 @@ var historyStack []string
 
 func HandleHistory(stdout, stderr io.Writer, args []string) error {
 	var n = len(historyStack)
+
 	if len(args) > 0 {
 		num, err := strconv.Atoi(args[0])
 
@@ -20,7 +21,7 @@ func HandleHistory(stdout, stderr io.Writer, args []string) error {
 		n = num
 	}
 
-	for i:=len(historyStack)-n; i<len(historyStack)&&i>0;i++{
+	for i:=max(len(historyStack)-n, 0); i<len(historyStack);i++{
 		fmt.Fprintln(stdout, i+1, historyStack[i])
 	}
 	
