@@ -31,6 +31,13 @@ func HandleHistory(stdout, stderr io.Writer, args []string) error {
 			}
 
 			return WriteToFile(args[1])
+		
+		case "-a":
+			if len(args) != 2 {
+				_, err := fmt.Fprintln(stderr, "history: invalid arguments")
+				return err
+			}
+			return AppendToFile(args[1])
 		}
 	}
 
@@ -65,6 +72,28 @@ func Get(index int) (string, bool) {
 
 func Len() int {
 	return len(historyStack)
+}
+
+func AppendToFile(path string) error {
+	file, err := os.OpenFile(
+		path,
+		os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+		0644,
+	)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	writer := bufio.NewWriter(file)
+
+	for _, cmd := range historyStack {
+		if _, err := writer.WriteString(cmd + "\n"); err != nil {
+			return err
+		}
+	}
+
+	return writer.Flush()
 }
 
 func WriteToFile(path string) error {
