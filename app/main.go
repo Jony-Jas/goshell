@@ -17,6 +17,7 @@ import (
 
 func main() {
 	for {
+		history.LoadHistoryFromEnv()
 		jobs.CheckRunningJobs(os.Stdout)
 		fmt.Print("$ ")
 
@@ -45,6 +46,7 @@ func main() {
 
 		if err := executor.Execute(ast); err != nil {
 			if errors.Is(err, executor.ErrExit) {
+				_ = history.PersistToEnv()
 				os.Exit(0)
 			}
 

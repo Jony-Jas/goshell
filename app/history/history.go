@@ -12,6 +12,24 @@ import (
 var historyStack []string
 var syncedIndex int
 
+func LoadHistoryFromEnv() error {
+	path := os.Getenv("HISTFILE")
+	if path == "" {
+		return nil
+	}
+
+	return LoadFromFile(path)
+}
+
+func PersistToEnv() error {
+	path := os.Getenv("HISTFILE")
+	if path == "" {
+		return nil
+	}
+
+	return WriteToFile(path)
+}
+
 func HandleHistory(stdout, stderr io.Writer, args []string) error {
 	if len(args) > 0 {
 
