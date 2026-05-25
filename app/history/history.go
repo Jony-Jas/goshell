@@ -10,6 +10,7 @@ import (
 )
 
 var historyStack []string
+var syncedIndex int
 
 func HandleHistory(stdout, stderr io.Writer, args []string) error {
 	if len(args) > 0 {
@@ -75,11 +76,7 @@ func Len() int {
 }
 
 func AppendToFile(path string) error {
-	file, err := os.OpenFile(
-		path,
-		os.O_CREATE|os.O_WRONLY|os.O_APPEND,
-		0644,
-	)
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	if err != nil {
 		return err
 	}
@@ -87,13 +84,22 @@ func AppendToFile(path string) error {
 
 	writer := bufio.NewWriter(file)
 
-	for _, cmd := range historyStack {
+	if syncedIndex > len(historyStack) {
+		syncedIndex = len(historyStack)
+	}
+
+	for _, cmd := range historyStack[syncedIndex:] {
 		if _, err := writer.WriteString(cmd + "\n"); err != nil {
 			return err
 		}
 	}
 
-	return writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return err
+	}
+
+	syncedIndex = len(historyStack)
+	return nil
 }
 
 func WriteToFile(path string) error {
@@ -111,6 +117,7 @@ func WriteToFile(path string) error {
 		}
 	}
 
+	syncedIndex = len(historyStack)
 	return writer.Flush()
 }
 
@@ -129,5 +136,6 @@ func LoadFromFile(path string) error {
 		}
 	}
 
-	return scanner.Err()
+	syncedIndex = len(historyStack)
+	return nil
 }
