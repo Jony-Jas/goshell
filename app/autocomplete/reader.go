@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/codecrafters-io/shell-starter-go/app/history"
 	"golang.org/x/term"
 )
 
@@ -20,12 +21,65 @@ func ReadLineWithTabCompletion() (string, error) {
 	reader := bufio.NewReader(os.Stdin)
 	var buf strings.Builder
 	tabCnt := 0
+	historyIndex := history.Len()
 
 	for {
 		b, err := reader.ReadByte()
 		if err != nil {
 			return "", err
 		}
+
+		if b == 27 {
+		b2, err1 := reader.ReadByte()
+		b3, err2 := reader.ReadByte()
+
+		if err1 == nil && err2 == nil && b2 == '[' {
+
+			switch b3 {
+
+			// Up arrow
+			case 'A':
+				if historyIndex > 0 {
+					historyIndex--
+
+					if cmd, ok := history.Get(historyIndex); ok {
+						clearCurrentLine(buf.String())
+
+						buf.Reset()
+						buf.WriteString(cmd)
+
+						fmt.Printf("$ %s", cmd)
+					}
+				}
+
+				continue
+
+			// Down arrow
+			case 'B':
+				if historyIndex < history.Len()-1 {
+					historyIndex++
+
+					if cmd, ok := history.Get(historyIndex); ok {
+						clearCurrentLine(buf.String())
+
+						buf.Reset()
+						buf.WriteString(cmd)
+
+						fmt.Printf("$ %s", cmd)
+					}
+				} else {
+					historyIndex = history.Len()
+
+					clearCurrentLine(buf.String())
+					buf.Reset()
+
+					fmt.Print("$ ")
+				}
+
+				continue
+			}
+		}
+	}
 
 		switch b {
 		case '\n', '\r':
@@ -87,4 +141,10 @@ func ReadLineWithTabCompletion() (string, error) {
 			fmt.Printf("%c", b)
 		}
 	}
+}
+
+func clearCurrentLine(current string) {
+	fmt.Print("\r")
+	fmt.Print(strings.Repeat(" ", len(current)+2))
+	fmt.Print("\r")
 }
