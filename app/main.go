@@ -16,8 +16,8 @@ import (
 )
 
 func main() {
+	history.LoadHistoryFromEnv()
 	for {
-		history.LoadHistoryFromEnv()
 		jobs.CheckRunningJobs(os.Stdout)
 		fmt.Print("$ ")
 
