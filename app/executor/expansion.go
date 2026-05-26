@@ -80,7 +80,9 @@ func expandWord(word string) string {
 
 		if value, ok := declare.Get(name); ok {
 			result.WriteString(value)
-		}
+		}else{
+			result.WriteString("")
+		} 
 	}
 
 	return result.String()
