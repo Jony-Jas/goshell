@@ -10,7 +10,13 @@ func expandArgs(args []string) []string {
 	out := make([]string, 0, len(args))
 
 	for _, arg := range args {
-		out = append(out, expandWord(arg))
+		expanded := expandWord(arg)
+
+		if expanded == "" {
+			continue
+		}
+
+		out = append(out, expanded)
 	}
 
 	return out
@@ -80,9 +86,7 @@ func expandWord(word string) string {
 
 		if value, ok := declare.Get(name); ok {
 			result.WriteString(value)
-		}else{
-			result.WriteString("")
-		} 
+		}
 	}
 
 	return result.String()
