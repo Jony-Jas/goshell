@@ -24,6 +24,7 @@ var BuiltinNames = map[string]struct{}{
 	"complete": {},
 	"jobs":     {},
 	"history": {},
+	"declare": {},
 }
 
 var builtins = map[string]builtinFunc{
