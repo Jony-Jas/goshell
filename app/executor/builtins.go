@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/completion"
+	"github.com/codecrafters-io/shell-starter-go/app/declare"
 	"github.com/codecrafters-io/shell-starter-go/app/history"
 	"github.com/codecrafters-io/shell-starter-go/app/jobs"
 	"github.com/codecrafters-io/shell-starter-go/app/parser"
@@ -36,6 +37,7 @@ var builtins = map[string]builtinFunc{
 	"complete": completion.HandleComplete,
 	"jobs":     jobs.HandleJobs,
 	"history": history.HandleHistory,
+	"declare": declare.HandleDeclare,
 }
 
 func executeCommand(node *parser.CommandNode, stdout, stderr, stdin *os.File) error {
