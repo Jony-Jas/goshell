@@ -24,6 +24,7 @@ func expandWord(word string) string {
 	var result strings.Builder
 
 	for i := 0; i < len(word); {
+
 		if word[i] != '$' {
 			result.WriteByte(word[i])
 			i++
@@ -32,6 +33,34 @@ func expandWord(word string) string {
 
 		i++
 
+		// ${VAR}
+		if i < len(word) && word[i] == '{' {
+			i++
+
+			start := i
+
+			for i < len(word) && word[i] != '}' {
+				i++
+			}
+
+			// No closing brace -> treat literally
+			if i >= len(word) {
+				result.WriteString("${")
+				result.WriteString(word[start:])
+				break
+			}
+
+			name := word[start:i]
+
+			if value, ok := declare.Get(name); ok {
+				result.WriteString(value)
+			}
+
+			i++ // skip '}'
+			continue
+		}
+
+		// $VAR
 		start := i
 
 		for i < len(word) {
