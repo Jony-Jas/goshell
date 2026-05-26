@@ -32,10 +32,40 @@ func HandleDeclare(stdout, stderr io.Writer, args []string) error {
 	}
 
 	name, value, ok := strings.Cut(args[0], "=")
-	if !ok || name == "" {
-		return fmt.Errorf("invalid declaration")
+	if !ok || !isValidIdentifier(name) {
+		fmt.Fprintf(
+			stderr,
+			"declare: `%s': not a valid identifier\n",
+			args[0],
+		)
+		return nil
 	}
 
 	declareStore[name] = value
 	return nil
+}
+
+func isValidIdentifier(name string) bool {
+	if name == "" {
+		return false
+	}
+
+	first := rune(name[0])
+
+	if !(first == '_' ||
+		(first >= 'a' && first <= 'z') ||
+		(first >= 'A' && first <= 'Z')) {
+		return false
+	}
+
+	for _, ch := range name[1:] {
+		if !(ch == '_' ||
+			(ch >= 'a' && ch <= 'z') ||
+			(ch >= 'A' && ch <= 'Z') ||
+			(ch >= '0' && ch <= '9')) {
+			return false
+		}
+	}
+
+	return true
 }
