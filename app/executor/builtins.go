@@ -50,7 +50,7 @@ func executeCommand(node *parser.CommandNode, stdout, stderr, stdin *os.File) er
 	}
 
 	command := node.Args[0]
-	args := node.Args[1:]
+	args := expandArgs(node.Args[1:])
 
 	if builtin, ok := builtins[command]; ok {
 		return builtin(stdout, stderr, args)

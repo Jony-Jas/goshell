@@ -69,3 +69,8 @@ func isValidIdentifier(name string) bool {
 
 	return true
 }
+
+func Get(name string) (string, bool) {
+	value, ok := declareStore[name]
+	return value, ok
+}
