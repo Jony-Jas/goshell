@@ -3,7 +3,7 @@ package executor
 import (
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/declare"
+	"github.com/Jony-Jas/goshell/app/declare"
 )
 
 func expandArgs(args []string) []string {

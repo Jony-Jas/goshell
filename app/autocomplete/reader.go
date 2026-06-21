@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/history"
+	"github.com/Jony-Jas/goshell/app/history"
 	"golang.org/x/term"
 )
 
@@ -30,56 +30,56 @@ func ReadLineWithTabCompletion() (string, error) {
 		}
 
 		if b == 27 {
-		b2, err1 := reader.ReadByte()
-		b3, err2 := reader.ReadByte()
+			b2, err1 := reader.ReadByte()
+			b3, err2 := reader.ReadByte()
 
-		if err1 == nil && err2 == nil && b2 == '[' {
+			if err1 == nil && err2 == nil && b2 == '[' {
 
-			switch b3 {
+				switch b3 {
 
-			// Up arrow
-			case 'A':
-				if historyIndex > 0 {
-					historyIndex--
+				// Up arrow
+				case 'A':
+					if historyIndex > 0 {
+						historyIndex--
 
-					if cmd, ok := history.Get(historyIndex); ok {
-						clearCurrentLine(buf.String())
+						if cmd, ok := history.Get(historyIndex); ok {
+							clearCurrentLine(buf.String())
 
-						buf.Reset()
-						buf.WriteString(cmd)
+							buf.Reset()
+							buf.WriteString(cmd)
 
-						fmt.Printf("$ %s", cmd)
+							fmt.Printf("$ %s", cmd)
+						}
 					}
-				}
 
-				continue
+					continue
 
-			// Down arrow
-			case 'B':
-				if historyIndex < history.Len()-1 {
-					historyIndex++
+				// Down arrow
+				case 'B':
+					if historyIndex < history.Len()-1 {
+						historyIndex++
 
-					if cmd, ok := history.Get(historyIndex); ok {
+						if cmd, ok := history.Get(historyIndex); ok {
+							clearCurrentLine(buf.String())
+
+							buf.Reset()
+							buf.WriteString(cmd)
+
+							fmt.Printf("$ %s", cmd)
+						}
+					} else {
+						historyIndex = history.Len()
+
 						clearCurrentLine(buf.String())
-
 						buf.Reset()
-						buf.WriteString(cmd)
 
-						fmt.Printf("$ %s", cmd)
+						fmt.Print("$ ")
 					}
-				} else {
-					historyIndex = history.Len()
 
-					clearCurrentLine(buf.String())
-					buf.Reset()
-
-					fmt.Print("$ ")
+					continue
 				}
-
-				continue
 			}
 		}
-	}
 
 		switch b {
 		case '\n', '\r':

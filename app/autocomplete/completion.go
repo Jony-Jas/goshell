@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/completion"
-	"github.com/codecrafters-io/shell-starter-go/app/executor"
+	"github.com/Jony-Jas/goshell/app/completion"
+	"github.com/Jony-Jas/goshell/app/executor"
 )
 
 func GetCompletions(commandLine string) (string, []string, string) {

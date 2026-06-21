@@ -7,12 +7,12 @@ import (
 	"os"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/autocomplete"
-	"github.com/codecrafters-io/shell-starter-go/app/executor"
-	"github.com/codecrafters-io/shell-starter-go/app/history"
-	"github.com/codecrafters-io/shell-starter-go/app/jobs"
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
-	"github.com/codecrafters-io/shell-starter-go/app/tokenizer"
+	"github.com/Jony-Jas/goshell/app/autocomplete"
+	"github.com/Jony-Jas/goshell/app/executor"
+	"github.com/Jony-Jas/goshell/app/history"
+	"github.com/Jony-Jas/goshell/app/jobs"
+	"github.com/Jony-Jas/goshell/app/parser"
+	"github.com/Jony-Jas/goshell/app/tokenizer"
 )
 
 func main() {

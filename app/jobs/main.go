@@ -15,7 +15,6 @@ type Job struct {
 	status string
 }
 
-// You can delete jobCount and availableIdQueue!
 var (
 	jobList  = []Job{}
 	jobMutex sync.Mutex

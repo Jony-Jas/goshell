@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
+	"github.com/Jony-Jas/goshell/app/parser"
 )
 
 var ErrExit = errors.New("exit")

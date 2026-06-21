@@ -7,11 +7,11 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/completion"
-	"github.com/codecrafters-io/shell-starter-go/app/declare"
-	"github.com/codecrafters-io/shell-starter-go/app/history"
-	"github.com/codecrafters-io/shell-starter-go/app/jobs"
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
+	"github.com/Jony-Jas/goshell/app/completion"
+	"github.com/Jony-Jas/goshell/app/declare"
+	"github.com/Jony-Jas/goshell/app/history"
+	"github.com/Jony-Jas/goshell/app/jobs"
+	"github.com/Jony-Jas/goshell/app/parser"
 )
 
 type builtinFunc func(stdout, stderr io.Writer, args []string) error

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
+	"github.com/Jony-Jas/goshell/app/parser"
 )
 
 func executeRedirect(node *parser.RedirectNode, stdout, stderr, stdin *os.File) error {

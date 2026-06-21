@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
+	"github.com/Jony-Jas/goshell/app/parser"
 )
 
 func executePipeline(node *parser.PipelineNode, stdout, stderr, stdin *os.File) error {

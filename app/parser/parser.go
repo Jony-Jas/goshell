@@ -3,7 +3,7 @@ package parser
 import (
 	"fmt"
 
-	"github.com/codecrafters-io/shell-starter-go/app/tokenizer"
+	"github.com/Jony-Jas/goshell/app/tokenizer"
 )
 
 type Parser struct {
